@@ -1,0 +1,114 @@
+# Chronos
+
+**An AI knowledge reliability engine.** Chronos maintains an evidence-backed picture of technical knowledge as it changes, and identifies when earlier conclusions become unreliable.
+
+## The problem
+
+Most document question-answering systems retrieve the passages most similar to a question. Similarity doesn't tell you whether a passage is still current, applies to your version, or has been contradicted since. An outdated page can produce a confident, wrong answer.
+
+Chronos treats **documents as evidence and claims as knowledge**. It breaks documents into single facts and records where each one came from, what it applies to, and when it was true.
+
+For example, one release note says a library's default timeout is 30 seconds, and a later one says 60. Chronos should be able to work out whether that is a contradiction, an update, or two facts about different versions.
+
+## Status
+
+Chronos is an early prototype and a learning project. It can't answer questions yet.
+
+| Capability | State |
+|---|---|
+| Claim schema with scope and two kinds of time | Working |
+| Checking that a claim's quote appears in its source | Working |
+| Turning model output into claims or recorded rejections | Working, tested with a fake model |
+| Extraction with a real local model | Next |
+| Storage, search, conflict detection, cited answers | Planned |
+
+## How it works
+
+```text
+document -> model proposes claims -> check the format -> find the quote -> claim
+                                            |                  |
+                                            +---- rejection ---+
+```
+
+1. A language model reads a document and proposes claims, each with a supporting quote.
+2. Each proposal is checked against a strict schema.
+3. Code searches the document for the quote and records its exact position.
+4. Proposals that pass become claims. The rest are kept as rejections, with a reason.
+
+Every claim starts as `unverified`. Finding the quote proves that the document contains those words, not that the claim is true or that the quote supports it.
+
+Claims keep two kinds of time apart:
+
+- **Valid time** (`valid_from`, `valid_to`): when the fact is true in the real world.
+- **Observation time** (`observed_at`): when Chronos learned it.
+
+## Getting started
+
+You need Python 3.12 or later. In PowerShell, from the project folder:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install pydantic pytest
+pytest
+```
+
+### Example
+
+Save this as `example.py` in the project folder. The lambda stands in for a language model.
+
+```python
+import json
+from datetime import UTC, datetime
+
+from extraction.extractor import Document, extract_claims
+
+document = Document(
+    source_id="library-x-notes",
+    version="v1",
+    text="The default request timeout is 30 seconds.",
+)
+proposal = {
+    "subject": "Library X",
+    "predicate": "default_request_timeout",
+    "object": "30 seconds",
+    "quote": "The default request timeout is 30 seconds.",
+}
+
+result = extract_claims(document, lambda prompt: json.dumps([proposal]), datetime.now(UTC))
+print(result.model_dump_json(indent=2))
+```
+
+Then run it:
+
+```powershell
+$env:PYTHONPATH = "src"
+python example.py
+```
+
+Change a word in the quote and the claim is rejected instead.
+
+## Project layout
+
+```text
+src/claims/            Claim schema
+src/extraction/        Prompt, quote checking, and claim building
+datasets/benchmarks/   Sample documents with hand-written expected claims
+tests/                 Automated tests
+PRD.md                 Full requirements, architecture, and roadmap
+```
+
+## Roadmap
+
+1. Extract claims with a local model and score them against the expected claims.
+2. Store claims in a database, keeping both kinds of time.
+3. Search claims by meaning, keyword, version, and date.
+4. Tell updates, contradictions, and scope differences apart.
+5. Answer questions with citations, and say when the evidence is insufficient.
+
+[PRD.md](PRD.md) has the full plan, including evaluation targets and later deployment to Kubernetes and AWS.
+
+## License
+
+[MIT](LICENSE)
+"# Chronos" 

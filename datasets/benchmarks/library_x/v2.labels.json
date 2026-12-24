@@ -1,0 +1,14 @@
+[
+  {"subject": "Library X", "predicate": "supports_python_version", "object": "3.10",
+   "scope": {"library_version": "2.0"},
+   "quote": "Library X 2.0 supports Python 3.10 and Python 3.11."},
+  {"subject": "Library X", "predicate": "supports_python_version", "object": "3.11",
+   "scope": {"library_version": "2.0"},
+   "quote": "Library X 2.0 supports Python 3.10 and Python 3.11."},
+  {"subject": "Library X", "predicate": "removed_python_version", "object": "3.9",
+   "scope": {"library_version": "2.0"}, "valid_from": "2025-09-01",
+   "quote": "Support for Python 3.9 was removed on 1 September 2025."},
+  {"subject": "Library X", "predicate": "default_request_timeout", "object": "60 seconds",
+   "scope": {"library_version": "2.0"},
+   "quote": "The default request timeout is 60 seconds."}
+]

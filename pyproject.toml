@@ -1,0 +1,15 @@
+[project]
+name = "chronos"
+version = "0.1.0"
+description = "Evolving knowledge engine: documents are evidence, claims are knowledge."
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["pydantic>=2"]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

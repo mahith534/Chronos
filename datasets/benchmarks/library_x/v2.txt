@@ -1,0 +1,6 @@
+Library X 2.0 release notes
+Published 15 September 2025
+
+Library X 2.0 supports Python 3.10 and Python 3.11.
+Support for Python 3.9 was removed on 1 September 2025.
+The default request timeout is 60 seconds.

@@ -1,0 +1,11 @@
+[
+  {"subject": "Library X", "predicate": "supports_python_version", "object": "3.9",
+   "scope": {"library_version": "1.0"},
+   "quote": "Library X 1.0 supports Python 3.9 and Python 3.10."},
+  {"subject": "Library X", "predicate": "supports_python_version", "object": "3.10",
+   "scope": {"library_version": "1.0"},
+   "quote": "Library X 1.0 supports Python 3.9 and Python 3.10."},
+  {"subject": "Library X", "predicate": "default_request_timeout", "object": "30 seconds",
+   "scope": {"library_version": "1.0"},
+   "quote": "The default request timeout is 30 seconds."}
+]

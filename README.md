@@ -18,8 +18,9 @@ Chronos is an early prototype and a learning project. It can't answer questions 
 |---|---|
 | Claim schema with scope and two kinds of time | Working |
 | Checking that a claim's quote appears in its source | Working |
-| Turning model output into claims or recorded rejections | Working, tested with a fake model |
-| Extraction with a real local model | Next |
+| Turning model output into claims or recorded rejections | Working |
+| MCP server, so AI apps can use Chronos as a tool | Working |
+| Extraction with a local model | Working, first score below |
 | Storage, search, conflict detection, cited answers | Planned |
 
 ## How it works
@@ -49,7 +50,7 @@ You need Python 3.12 or later. In PowerShell, from the project folder:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install pydantic pytest
+python -m pip install mcp pydantic pytest
 pytest
 ```
 
@@ -88,11 +89,47 @@ python example.py
 
 Change a word in the quote and the claim is rejected instead.
 
+## Measure a local model
+
+Install [Ollama](https://ollama.com/), then download the default model (3.3 GB) and score it against the labelled claims:
+
+```powershell
+ollama pull qwen3.5:4b-q4_K_M
+$env:PYTHONPATH = "src"
+python -m evaluation.extraction
+```
+
+First result, on 28 December 2026: **F1 57%** (4 of 7 claims matched). The other 3 state the right fact under a different predicate name, such as `has_default_request_timeout` instead of `default_request_timeout`. This is two short documents that were also used to improve the prompt, so it is a starting point and not a measure of real-world quality.
+
+## Use it from an AI app (MCP)
+
+[MCP](https://modelcontextprotocol.io/) is a standard way for AI apps to call outside tools. The Chronos server offers three:
+
+| Tool | What it does |
+|---|---|
+| `list_documents` | Lists the available documents and versions |
+| `read_document` | Returns the text of one version |
+| `check_claims` | Checks proposed claims and returns accepted claims and rejections |
+
+The app's own model proposes the claims, and Chronos checks them. If the app uses a hosted model, the document text is sent to that model's provider.
+
+To see the exchange without an AI app:
+
+```powershell
+python examples/mcp_client.py
+```
+
+**Claude Code:** start `claude` in the project folder and approve the `chronos` server, which is configured in `.mcp.json` (on macOS or Linux, change the Python path there to `.venv/bin/python`). Then ask: *"Use Chronos to extract and check the claims in library_x v2."*
+
 ## Project layout
 
 ```text
 src/claims/            Claim schema
 src/extraction/        Prompt, quote checking, and claim building
+src/evaluation/        Scoring against the labelled claims
+src/mcp_server/        MCP server for AI apps
+examples/              Example MCP client
+docs/decisions/        Why major technology choices were made
 datasets/benchmarks/   Sample documents with hand-written expected claims
 tests/                 Automated tests
 PRD.md                 Full requirements, architecture, and roadmap
@@ -100,7 +137,7 @@ PRD.md                 Full requirements, architecture, and roadmap
 
 ## Roadmap
 
-1. Extract claims with a local model and score them against the expected claims.
+1. Agree a shared list of predicate names, and add more labelled documents.
 2. Store claims in a database, keeping both kinds of time.
 3. Search claims by meaning, keyword, version, and date.
 4. Tell updates, contradictions, and scope differences apart.

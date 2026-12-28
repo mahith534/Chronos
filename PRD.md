@@ -295,6 +295,10 @@ Chronos will not initially:
   FR-18                   Support an AWS          Should
                           deployment using Amazon 
                           EKS                     
+
+  FR-19                   Expose Chronos to AI    Should
+                          applications through an 
+                          MCP server              
   -----------------------------------------------------------------------
 
 ------------------------------------------------------------------------
@@ -781,6 +785,14 @@ AWS services will be introduced when there is a clear learning or
 architectural reason. The initial project should not depend on paid
 managed AI services.
 
+### 9.8 Model Context Protocol (MCP)
+
+MCP is an open standard that lets AI applications call external tools.
+Chronos provides an MCP server so that a connected application's model
+can read documents and propose claims, while Chronos checks them. The
+server is a thin layer over the same code used by the rest of the
+project. See `docs/decisions/ADR-013-mcp-server.md`.
+
 ------------------------------------------------------------------------
 
 ## 10. Architectural Decision Process
@@ -831,7 +843,8 @@ docs/
     ├── ADR-009-containerization.md
     ├── ADR-010-local-orchestration.md
     ├── ADR-011-kubernetes-vs-ecs.md
-    └── ADR-012-aws-deployment.md
+    ├── ADR-012-aws-deployment.md
+    └── ADR-013-mcp-server.md
 ```
 
 The list is a starting point; ADRs should be added as decisions arise.

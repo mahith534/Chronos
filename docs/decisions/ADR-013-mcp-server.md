@@ -4,7 +4,7 @@
 
 ## Context
 
-Chronos needs a language model to propose claims, and AI apps need a way to use Chronos. The planned local model is not set up yet.
+Chronos needs a language model to propose claims, and AI apps need a way to use Chronos.
 
 ## Decision
 

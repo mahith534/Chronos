@@ -23,7 +23,8 @@ class ClaimFields(BaseModel):
     object: str = Field(min_length=1)
     scope: dict[str, str] = Field(default_factory=dict)
 
-    # Valid time: when this is true in the real world. None means unknown or open-ended.
+    # Valid time: when this is true in the real world. A missing valid_from means the
+    # start is unknown. A missing valid_to means there is no known end.
     # valid_from is included and valid_to is excluded, so one claim can end on the
     # same day its replacement starts without the two overlapping.
     valid_from: date | None = None
@@ -55,6 +56,14 @@ class Claim(ClaimFields):
     evidence: Evidence
     # Observation time: when Chronos learned this. Must include a timezone.
     observed_at: AwareDatetime
+    # When a corrected version took over. None means this version is current.
+    replaced_at: AwareDatetime | None = None
     status: Literal["unverified", "verified", "superseded", "rejected"] = "unverified"
     # Stays None until we have a defined process for producing it (PRD 7.2).
     confidence: float | None = Field(default=None, ge=0, le=1)
+
+    @model_validator(mode="after")
+    def check_observed_interval(self) -> Self:
+        if self.replaced_at and self.replaced_at <= self.observed_at:
+            raise ValueError("replaced_at must be after observed_at")
+        return self

@@ -19,6 +19,7 @@ Chronos is an early prototype and a learning project. It can't answer questions 
 | Claim schema with scope and two kinds of time | Working |
 | Checking that a claim's quote appears in its source | Working |
 | Turning model output into claims or recorded rejections | Working |
+| Asking what was true, or what Chronos knew, on a date | Working on lists of claims |
 | MCP server, so AI apps can use Chronos as a tool | Working |
 | Extraction with a local model | Working, first score below |
 | Storage, search, conflict detection, cited answers | Planned |
@@ -41,7 +42,7 @@ Every claim starts as `unverified`. Finding the quote proves that the document c
 Claims keep two kinds of time apart:
 
 - **Valid time** (`valid_from`, `valid_to`): when the fact is true in the real world.
-- **Observation time** (`observed_at`): when Chronos learned it.
+- **Observation time** (`observed_at`, `replaced_at`): when Chronos learned it, and when a corrected version took over.
 
 ## Getting started
 
@@ -89,6 +90,22 @@ python example.py
 
 Change a word in the quote and the claim is rejected instead.
 
+## Ask about a date
+
+`src/claims/temporal.py` answers questions about either kind of time:
+
+- `known_at(claims, moment)`: what did Chronos believe at that moment?
+- `valid_on(claims, day)`: what was true on that day? Claims without a start date come back separately, as `unknown`.
+- `revise_validity(claim, ...)`: correct a claim's dates and keep the earlier version.
+
+To see them on a policy change that Chronos learns about late:
+
+```powershell
+python examples/temporal_queries.py
+```
+
+Chronos can't yet detect that one claim replaces another, so the example says so itself. [ADR-014](docs/decisions/ADR-014-temporal-model.md) explains the design and its limits.
+
 ## Measure a local model
 
 Install [Ollama](https://ollama.com/), then download the default model (3.3 GB) and score it against the labelled claims:
@@ -124,11 +141,11 @@ python examples/mcp_client.py
 ## Project layout
 
 ```text
-src/claims/            Claim schema
+src/claims/            Claim schema and date queries
 src/extraction/        Prompt, quote checking, and claim building
 src/evaluation/        Scoring against the labelled claims
 src/mcp_server/        MCP server for AI apps
-examples/              Example MCP client
+examples/              Example MCP client and date queries
 docs/decisions/        Why major technology choices were made
 datasets/benchmarks/   Sample documents with hand-written expected claims
 tests/                 Automated tests

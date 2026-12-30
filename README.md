@@ -22,7 +22,8 @@ Chronos is an early prototype and a learning project. It can't answer questions 
 | Asking what was true, or what Chronos knew, on a date | Working on lists of claims |
 | MCP server, so AI apps can use Chronos as a tool | Working |
 | Extraction with a local model | Working, first score below |
-| Storage, search, conflict detection, cited answers | Planned |
+| Searching claims by keyword or by meaning | Prototype, measured below |
+| Storage, version and date filters in search, conflict detection, cited answers | Planned |
 
 ## How it works
 
@@ -118,6 +119,24 @@ python -m evaluation.extraction
 
 First result, on 28 December 2026: **F1 57%** (4 of 7 claims matched). The other 3 state the right fact under a different predicate name, such as `has_default_request_timeout` instead of `default_request_timeout`. This is two short documents that were also used to improve the prompt, so it is a starting point and not a measure of real-world quality.
 
+## Search and experiments
+
+These need PyTorch and download about 1 GB of models on first use. The models run locally. On Windows, PyTorch also needs the [Microsoft Visual C++ Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe).
+
+```powershell
+python -m pip install --group models
+$env:PYTHONPATH = "src"
+python -m evaluation.retrieval
+```
+
+On 30 hand-written questions, semantic search put the right claim first **87%** of the time, and keyword search 77%. The benchmark is small and invented, so treat this as a starting point.
+
+| Write-up | What it covers |
+|---|---|
+| [Tokenization](docs/experiments/01-tokenization.md) | How text becomes tokens, with a tokenizer written from scratch |
+| [Semantic search](docs/experiments/02-semantic-search.md) | Keyword search against three embedding models |
+| [Transformers](docs/experiments/03-transformers.md) | Learning, attention, text generation, and spotting contradictions |
+
 ## Use it from an AI app (MCP)
 
 [MCP](https://modelcontextprotocol.io/) is a standard way for AI apps to call outside tools. The Chronos server offers three:
@@ -143,10 +162,13 @@ python examples/mcp_client.py
 ```text
 src/claims/            Claim schema and date queries
 src/extraction/        Prompt, quote checking, and claim building
-src/evaluation/        Scoring against the labelled claims
+src/retrieval/         Keyword and semantic search
+src/evaluation/        Scoring for extraction and search
+experiments/           Learning experiments, separate from the product code
 src/mcp_server/        MCP server for AI apps
 examples/              Example MCP client and date queries
 docs/decisions/        Why major technology choices were made
+docs/experiments/      What the experiments measured
 datasets/benchmarks/   Sample documents with hand-written expected claims
 tests/                 Automated tests
 PRD.md                 Full requirements, architecture, and roadmap

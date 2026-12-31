@@ -14,6 +14,21 @@ def rank(scores: list[float]) -> list[int]:
     return sorted(range(len(scores)), key=lambda i: -scores[i])
 
 
+def fuse(score_lists: list[list[float]], k: int = 60) -> list[float]:
+    """Combine several searches by position, using reciprocal rank fusion.
+
+    Keyword and semantic scores are on different scales, so adding them up would be
+    meaningless. Positions are comparable. k = 60 is the usual value: it stops one
+    search's first place from outweighing everything else.
+    """
+    fused = [0.0] * len(score_lists[0])
+    for scores in score_lists:
+        for i, score in enumerate(scores):
+            if score > 0:  # a search that found no match has no opinion
+                fused[i] += 1 / (k + 1 + sum(other > score for other in scores))
+    return fused
+
+
 def position_of(scores: list[float], answer: int) -> int:
     """Where the right answer came, counting from 1.
 

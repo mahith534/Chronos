@@ -1,0 +1,6 @@
+Library X 2.0 release notes
+
+The default request timeout is 60 seconds.
+Failed calls are retried 5 times by default.
+Connections require at least TLS 1.2.
+The in-memory cache holds up to 128 MB.

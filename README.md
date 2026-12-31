@@ -23,7 +23,8 @@ Chronos is an early prototype and a learning project. It can't answer questions 
 | MCP server, so AI apps can use Chronos as a tool | Working |
 | Extraction with a local model | Working, first score below |
 | Searching claims by keyword or by meaning | Prototype, measured below |
-| Storage, version and date filters in search, conflict detection, cited answers | Planned |
+| Filtering search by version, date, and what Chronos knew at the time | Prototype, measured below |
+| Storage, conflict detection, cited answers | Planned |
 
 ## How it works
 
@@ -121,21 +122,24 @@ First result, on 28 December 2026: **F1 57%** (4 of 7 claims matched). The other
 
 ## Search and experiments
 
-These need PyTorch and download about 1 GB of models on first use. The models run locally. On Windows, PyTorch also needs the [Microsoft Visual C++ Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe).
+These need PyTorch and download about 1.1 GB of models on first use. The models run locally. On Windows, PyTorch also needs the [Microsoft Visual C++ Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe).
 
 ```powershell
 python -m pip install --group models
 $env:PYTHONPATH = "src"
-python -m evaluation.retrieval
+python -m evaluation.retrieval           # keyword against semantic search
+python -m evaluation.temporal_retrieval  # version and date filters
+python examples/search_claims.py         # see it answer
 ```
 
-On 30 hand-written questions, semantic search put the right claim first **87%** of the time, and keyword search 77%. The benchmark is small and invented, so treat this as a starting point.
+On 30 hand-written questions, semantic search put the right claim first **87%** of the time, and keyword search 77%. On 32 questions about versions and dates, adding filters took semantic search from 17 right to **31**. The filters were filled in by hand, and both benchmarks are small and invented, so treat these as starting points.
 
 | Write-up | What it covers |
 |---|---|
 | [Tokenization](docs/experiments/01-tokenization.md) | How text becomes tokens, with a tokenizer written from scratch |
 | [Semantic search](docs/experiments/02-semantic-search.md) | Keyword search against three embedding models |
 | [Transformers](docs/experiments/03-transformers.md) | Learning, attention, text generation, and spotting contradictions |
+| [Filtered retrieval](docs/experiments/04-filtered-retrieval.md) | Version and date filters, hybrid search, and reranking |
 
 ## Use it from an AI app (MCP)
 
@@ -162,11 +166,11 @@ python examples/mcp_client.py
 ```text
 src/claims/            Claim schema and date queries
 src/extraction/        Prompt, quote checking, and claim building
-src/retrieval/         Keyword and semantic search
+src/retrieval/         Keyword and semantic search, filters, and reranking
 src/evaluation/        Scoring for extraction and search
 experiments/           Learning experiments, separate from the product code
 src/mcp_server/        MCP server for AI apps
-examples/              Example MCP client and date queries
+examples/              Example MCP client, date queries, and search
 docs/decisions/        Why major technology choices were made
 docs/experiments/      What the experiments measured
 datasets/benchmarks/   Sample documents with hand-written expected claims
@@ -178,7 +182,7 @@ PRD.md                 Full requirements, architecture, and roadmap
 
 1. Agree a shared list of predicate names, and add more labelled documents.
 2. Store claims in a database, keeping both kinds of time.
-3. Search claims by meaning, keyword, version, and date.
+3. Work out a question's version and date filters automatically (search itself works, as a prototype).
 4. Tell updates, contradictions, and scope differences apart.
 5. Answer questions with citations, and say when the evidence is insufficient.
 

@@ -1,0 +1,6 @@
+Nimbus pricing, 2025
+
+From 1 March 2025, the Basic plan costs 12 dollars per month.
+From 1 March 2025, the Basic plan includes 200 GB of storage.
+From 1 March 2025, the Pro plan costs 35 dollars per month.
+From 1 March 2025, the Pro plan includes 2 TB of storage.

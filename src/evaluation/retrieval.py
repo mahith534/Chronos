@@ -1,4 +1,4 @@
-"""Compare keyword and semantic search on hand-written questions about claims.
+"""Compare keyword, semantic and combined search on hand-written questions about claims.
 
 Run with: python -m evaluation.retrieval [--misses]
 """
@@ -11,9 +11,32 @@ from claims.models import ClaimFields
 from evaluation.extraction import BENCHMARKS
 from retrieval.embedding import MODELS, Embedder, SemanticIndex
 from retrieval.keyword import KeywordIndex
-from retrieval.ranking import claim_text, hit_rate, mean_reciprocal_rank, position_of, rank
+from retrieval.ranking import claim_text, fuse, hit_rate, mean_reciprocal_rank, position_of, rank
+from retrieval.reranker import CrossEncoder
 
 FOLDER = BENCHMARKS / "claim_search"
+
+
+class Hybrid:
+    def __init__(self, *indexes) -> None:
+        self.indexes = indexes
+
+    def scores(self, query: str) -> list[float]:
+        return fuse([index.scores(query) for index in self.indexes])
+
+
+class Reranked:
+    """Rerank the best 10 results of another search, and leave the others below them."""
+
+    def __init__(self, index, texts: list[str], reranker: CrossEncoder) -> None:
+        self.index, self.texts, self.reranker = index, texts, reranker
+
+    def scores(self, query: str) -> list[float]:
+        shortlist = rank(self.index.scores(query))[:10]
+        result = [float("-inf")] * len(self.texts)
+        for i, score in zip(shortlist, self.reranker(query, [self.texts[i] for i in shortlist])):
+            result[i] = score
+        return result
 
 
 def load() -> tuple[list[str], list[str], list[str], list[dict]]:
@@ -60,6 +83,13 @@ def main() -> None:
         embedder = Embedder(model)
         report(f"{name}, quote only", SemanticIndex(quotes, embedder))
         report(name, SemanticIndex(texts, embedder))
+
+    semantic = SemanticIndex(texts, Embedder(MODELS["minilm"]))
+    hybrid = Hybrid(KeywordIndex(texts), semantic)
+    reranker = CrossEncoder()
+    report("keyword + minilm", hybrid)
+    report("minilm, reranked", Reranked(semantic, texts, reranker))
+    report("both, reranked", Reranked(hybrid, texts, reranker))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,6 @@
+Library X 3.0 release notes
+
+The default request timeout is 90 seconds.
+Failed calls are retried 4 times by default.
+Connections require at least TLS 1.3.
+The in-memory cache holds up to 256 MB.
